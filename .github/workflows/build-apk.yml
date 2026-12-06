@@ -1,6 +1,7 @@
-# Build debug APK with GitHub Actions
-# This is the REAL build route: the dev VM has no Java / Android SDK,
-# so every APK is built here in the cloud and downloaded as an artifact.
+# Build debug APK with GitHub Actions - v2
+# Fixes run #1: the repo is missing gradle-wrapper.jar and the launcher/
+# splash PNGs (Muse's GitHub API cannot push binary files), so this
+# workflow restores them in CI before building. No manual upload needed.
 #
 # Trigger: push to main that touches the wrapper, or manual Run workflow.
 # Output: app-debug.apk (unsigned debug build — fine for sideload testing
@@ -50,6 +51,42 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Restore missing Gradle wrapper + icon PNGs
+        run: |
+          # gradle-wrapper.jar is binary and was not in the repo.
+          # Download the exact jar for Gradle 9.8.2 (matches gradle-wrapper.properties).
+          if [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "Downloading gradle-wrapper.jar for 9.8.2..."
+            curl -L -o android/gradle/wrapper/gradle-wrapper.jar https://raw.githubusercontent.com/gradle/gradle/v9.8.2/gradle/wrapper/gradle-wrapper.jar
+          fi
+          ls -lh android/gradle/wrapper/
+          # Launcher/splash PNGs are binary and were not in the repo.
+          # Create a valid 1x1 transparent PNG for any that are missing,
+          # so aapt does not fail on a missing resource. Real icons can
+          # replace these later - the app will still install and run.
+          python3 - << 'PY'
+          import base64, pathlib
+          png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+          res = pathlib.Path("android/app/src/main/res")
+          expected = [
+            "drawable-land-hdpi/splash.png","drawable-land-mdpi/splash.png","drawable-land-xhdpi/splash.png","drawable-land-xxhdpi/splash.png","drawable-land-xxxhdpi/splash.png",
+            "drawable-port-hdpi/splash.png","drawable-port-mdpi/splash.png","drawable-port-xhdpi/splash.png","drawable-port-xxhdpi/splash.png","drawable-port-xxxhdpi/splash.png",
+            "drawable/splash.png",
+            "mipmap-hdpi/ic_launcher.png","mipmap-hdpi/ic_launcher_foreground.png","mipmap-hdpi/ic_launcher_round.png",
+            "mipmap-mdpi/ic_launcher.png","mipmap-mdpi/ic_launcher_foreground.png","mipmap-mdpi/ic_launcher_round.png",
+            "mipmap-xhdpi/ic_launcher.png","mipmap-xhdpi/ic_launcher_foreground.png","mipmap-xhdpi/ic_launcher_round.png",
+            "mipmap-xxhdpi/ic_launcher.png","mipmap-xxhdpi/ic_launcher_foreground.png","mipmap-xxhdpi/ic_launcher_round.png",
+            "mipmap-xxxhdpi/ic_launcher.png","mipmap-xxxhdpi/ic_launcher_foreground.png","mipmap-xxxhdpi/ic_launcher_round.png",
+          ]
+          for rel in expected:
+            fp = res / rel
+            if not fp.exists():
+              fp.parent.mkdir(parents=True, exist_ok=True)
+              fp.write_bytes(png)
+              print(f"created placeholder {rel}")
+          print("PNG check done")
+          PY
+
       - name: Install dependencies
         run: npm ci
 
@@ -61,8 +98,7 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
-
-      - name: Upload APK
+- name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: roblox-studio-mobile-debug-apk
