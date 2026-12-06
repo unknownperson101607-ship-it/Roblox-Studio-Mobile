@@ -1,0 +1,18 @@
+{
+	"appId": "com.ace.robloxstudiomobile",
+	"appName": "Roblox Studio Mobile",
+	"webDir": "www",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"allowMixedContent": false
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 1500,
+			"backgroundColor": "#0f1115",
+			"showSpinner": false
+		}
+	}
+}
