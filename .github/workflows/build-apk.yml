@@ -1,0 +1,71 @@
+# Build debug APK with GitHub Actions
+# This is the REAL build route: the dev VM has no Java / Android SDK,
+# so every APK is built here in the cloud and downloaded as an artifact.
+#
+# Trigger: push to main that touches the wrapper, or manual Run workflow.
+# Output: app-debug.apk (unsigned debug build — fine for sideload testing
+# on Ace's own phone; NOT for Google Play).
+#
+# IMPORTANT: the Studio Mobile web app is built separately (Muse artifact).
+# Its production export must be copied into www/ BEFORE this workflow runs.
+# Until that export is wired in, the APK ships the www/index.html
+# placeholder — it will install and open, but it is not the real Studio.
+# See README-APK.md > "How the APK is built".
+
+name: Build APK (debug)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'www/**'
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync web app into Android project
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-studio-mobile-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
