@@ -1,31 +1,569 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Roblox Studio Mobile</title>
-  <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #0f1115; color: #e8eaf0;
-           display: flex; min-height: 100vh; align-items: center; justify-content: center; text-align: center; padding: 24px; }
-    h1 { font-size: 20px; margin: 0 0 8px; }
-    p { color: #9aa3b2; line-height: 1.6; max-width: 420px; }
-    code { color: #7dd3fc; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Roblox Studio Mobile</title>
+<style>
+:root{--bg:#0b1220;--panel:#121c2e;--panel2:#18263d;--text:#eef4ff;--muted:#9fb0c7;--accent:#2f7cff;--danger:#ef4444;--warn:#f59e0b;--line:#263650}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{padding-bottom:76px}
+header{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.96);border-bottom:1px solid var(--line);padding:10px 12px}
+h1{font-size:19px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}.small{font-size:12px;color:var(--muted)}
+main{padding:10px;max-width:980px;margin:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+button,input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:42px}
+button{cursor:pointer;font-weight:650}button:active{transform:scale(.98)}button.primary{background:var(--accent);border-color:var(--accent)}button.good{background:#14532d;border-color:#166534}button.danger{background:#450a0a;border-color:#7f1d1d}
+input,select,textarea{width:100%}textarea{min-height:110px;resize:vertical}label{font-size:12px;color:var(--muted);display:block;margin:8px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(7,1fr);background:#0d1626;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{min-height:52px;padding:5px 1px;font-size:11px;border-color:transparent;background:transparent;color:var(--muted)}nav button.active{background:var(--panel2);color:white;border-color:var(--line)}
+.panel{display:none}.panel.active{display:block}
+#viewportWrap{position:relative;background:linear-gradient(#10203a,#0b1220);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+canvas{display:block;width:100%;height:52vh;min-height:340px;touch-action:none}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px}
+.list{display:flex;flex-direction:column;gap:8px}.item{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px}.item.selected{outline:2px solid var(--accent)}
+.swatch{width:22px;height:22px;border-radius:6px;border:1px solid #ffffff55;flex:0 0 auto}
+.tool{min-height:64px;text-align:left}.tool b{display:block}.tool span{font-size:11px;color:var(--muted);font-weight:400}
+.notice{border-left:4px solid var(--warn);background:#2a1d08;padding:10px;border-radius:10px;color:#fde68a;font-size:13px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word}
+#chatLog{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:8px}.msg{padding:9px;border-radius:12px;background:var(--panel2);white-space:pre-wrap;word-break:break-word}.msg.me{background:#12325f}.msg.sys{background:#2a1d08}
+#playHud{position:absolute;left:8px;top:8px;right:8px;display:none;justify-content:space-between;gap:8px;pointer-events:none}#playHud .badge{background:rgba(0,0,0,.55)}
+#dpad{position:absolute;left:12px;bottom:12px;display:none;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:4px}
+#dpad button,#jumpBtn{background:rgba(18,28,46,.88);font-size:20px}
+#jumpBtn{position:absolute;right:16px;bottom:28px;display:none;width:76px;height:76px;border-radius:50%}
+.playing #playHud{display:flex}.playing #dpad{display:grid}.playing #jumpBtn{display:block}
+.check{display:flex;gap:8px;align-items:center}.check input{width:auto;min-height:auto}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+</style>
 </head>
 <body>
-  <main>
-    <h1>Roblox Studio Mobile</h1>
-    <p>
-      This is a placeholder. The real Studio Mobile web app (viewport, Explorer,
-      Properties, Luau editor, AI assistants, Export / Publish) is built
-      separately and its production export is copied into this <code>www/</code>
-      folder before the APK is built.
-    </p>
-    <p>
-      See <code>README-APK.md</code> for the build steps and the honest limits
-      of this companion app. It is <strong>not</strong> official Roblox Studio
-      and is not affiliated with Roblox Corporation.
-    </p>
-  </main>
+<header>
+  <div class="row"><div class="grow"><h1>Roblox Studio Mobile</h1><div class="sub">Unofficial companion builder — not official Roblox Studio.</div></div><span id="saveStatus" class="badge">Saved</span></div>
+  <div class="row" style="margin-top:8px"><b id="projectTitle" class="grow">Project</b><span id="partCount" class="small"></span></div>
+</header>
+<main>
+<section id="panel-build" class="panel active">
+  <div class="card">
+    <div class="row"><b class="grow">Projects</b><span class="small">Stored on this phone</span></div>
+    <label>Open project</label><select id="projectSelect"></select>
+    <div class="grid3" style="margin-top:8px">
+      <input id="newProjectName" placeholder="New project name">
+      <select id="templateSelect"><option>Baseplate</option><option>Obby</option><option>Empty</option></select>
+      <button id="createProject" class="primary">Create</button>
+    </div>
+    <div class="grid2" style="margin-top:8px"><button id="renameProject">Rename current</button><button id="deleteProject" class="danger">Delete current</button></div>
+  </div>
+  <div id="viewportWrap">
+    <canvas id="view"></canvas>
+    <div id="playHud"><span class="badge" id="playStats">Coins 0 · Deaths 0 · Boosts 0</span><span class="badge" id="playMsg">Playtest</span></div>
+    <div id="dpad">
+      <span></span><button data-dir="up">↑</button><span></span>
+      <button data-dir="left">←</button><span></span><button data-dir="right">→</button>
+      <span></span><button data-dir="down">↓</button><span></span>
+    </div>
+    <button id="jumpBtn">Jump</button>
+  </div>
+  <div class="card">
+    <div class="row">
+      <button id="panToggle">Pan: Off</button><button id="zoomOut">− Zoom</button><button id="zoomIn">+ Zoom</button><button id="resetCam">Reset view</button>
+      <span class="grow"></span><button id="playBtn" class="good">▶ Playtest</button><button id="stopBtn" class="danger" style="display:none">■ Stop</button>
+    </div>
+    <p class="small">Tap a part to select it. Drag the selected part to move it on X/Z. Turn Pan on, or drag empty space, to move the camera.</p>
+    <div id="selectedSummary" class="small">No part selected.</div>
+  </div>
+</section>
+
+<section id="panel-explorer" class="panel">
+  <div class="card"><h2>Explorer</h2><div id="explorerList" class="list"></div></div>
+  <div class="card"><h2>Properties</h2><div id="propsBody" class="small">Select a part first.</div></div>
+</section>
+
+<section id="panel-toolbox" class="panel">
+  <div class="card"><h2>Toolbox</h2><p class="small">Tap to insert near the center / selected part.</p><div id="toolbox" class="grid2"></div></div>
+</section>
+
+<section id="panel-script" class="panel">
+  <div class="card">
+    <h2>Luau Script</h2><div id="scriptPart" class="small">No part selected.</div>
+    <label>Template</label>
+    <div class="row"><select id="scriptTemplate" class="grow">
+      <option value="print">Print hello</option><option value="coin">Touch coin</option><option value="kill">Kill brick</option>
+      <option value="trampoline">Trampoline</option><option value="moving">Moving part</option>
+    </select><button id="applyTemplate">Use template</button></div>
+    <label>Script source (saved on selected part)</label>
+    <textarea id="scriptText" class="mono" spellcheck="false" placeholder="-- Luau code here"></textarea>
+    <div class="grid2" style="margin-top:8px"><button id="saveScript" class="primary">Save script</button><button id="clearScript" class="danger">Clear script</button></div>
+  </div>
+</section>
+
+<section id="panel-ai" class="panel">
+  <div class="card">
+    <h2>AI Assistant</h2>
+    <div class="notice">Warning: API keys entered here are stored only in this app’s localStorage on this phone and sent directly to the provider you choose. Anyone with access to this phone/app data could read them. Use a limited key and clear it when done.</div>
+    <label>Provider</label><select id="aiProvider"><option value="groq">Groq</option><option value="muse">Muse (Meta)</option></select>
+    <label>API key</label><input id="aiKey" type="password" autocomplete="off" placeholder="Paste API key">
+    <label>Model</label><input id="aiModel" placeholder="Model name">
+    <div class="grid2" style="margin-top:8px"><button id="saveAiSettings">Save AI settings</button><button id="clearAiKey" class="danger">Clear key</button></div>
+    <hr>
+    <div class="grid2"><button id="buildObby" class="good">Build me an obby</button><button id="attachAiCode">Attach last AI code to selected part</button></div>
+    <label>Chat</label><div id="chatLog"></div>
+    <label>Message</label><textarea id="aiPrompt" placeholder="Ask for Luau code or building ideas…"></textarea>
+    <button id="sendAi" class="primary" style="width:100%;margin-top:8px">Send to AI</button>
+    <div id="aiStatus" class="small" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section id="panel-publish" class="panel">
+  <div class="card">
+    <h2>Publish / Export</h2>
+    <p class="small">This is an unofficial companion app, not official Roblox Studio and not affiliated with Roblox Corporation. Exports are best-effort conversions of the parts/scripts in this project.</p>
+    <div class="grid2">
+      <button id="downloadJson">Download .rbxl.json</button>
+      <button id="downloadImporter">Download Luau importer</button>
+      <button id="downloadRbxlx">Download .rbxlx</button>
+      <button id="copyRbxlx">Copy .rbxlx XML</button>
+    </div>
+    <div id="exportStatus" class="small" style="margin-top:8px"></div>
+    <hr>
+    <h3>Roblox Open Cloud publish</h3>
+    <div class="notice">Publishing updates an existing Place. It needs your Roblox Open Cloud API key with asset write permission. The key is only saved on this phone if you tick “Remember”. Browser/WebView CORS or Roblox API errors will be shown honestly; if direct publish is blocked, download the .rbxlx and publish from desktop Studio/Open Cloud tools.</div>
+    <label>Place ID</label><input id="placeId" inputmode="numeric" placeholder="123456789">
+    <label>Roblox API key</label><input id="robloxKey" type="password" autocomplete="off" placeholder="Paste Open Cloud API key">
+    <label class="check"><input type="checkbox" id="rememberRoblox"> Remember Place ID + key on this phone</label>
+    <div class="grid2" style="margin-top:8px"><button id="publishBtn" class="primary">Publish to Place</button><button id="clearRoblox" class="danger">Clear saved publish info</button></div>
+    <div id="publishStatus" class="mono" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section id="panel-report" class="panel">
+  <div class="card">
+    <h2>Test Report</h2>
+    <label>Device</label><input id="reportDevice" placeholder="e.g. Infinix HOT 60 Pro+">
+    <label>What works</label><textarea id="reportWorks"></textarea>
+    <label>What to fix</label><textarea id="reportFix"></textarea>
+    <label>Priority</label><select id="reportPriority"><option>Low</option><option selected>Medium</option><option>High</option><option>Blocker</option></select>
+    <div class="grid3" style="margin-top:8px"><button id="saveReport" class="primary">Save report</button><button id="copyReport">Copy report</button><button id="downloadReport">Download report</button></div>
+    <div id="reportStatus" class="small" style="margin-top:8px"></div>
+    <label>Report preview</label><textarea id="reportPreview" class="mono" readonly></textarea>
+  </div>
+</section>
+</main>
+<nav id="tabs">
+  <button data-tab="build" class="active">Build</button><button data-tab="explorer">Explorer</button><button data-tab="toolbox">Toolbox</button>
+  <button data-tab="script">Script</button><button data-tab="ai">AI</button><button data-tab="publish">Publish</button><button data-tab="report">Report</button>
+</nav>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const num=(v,d)=>{const n=parseFloat(v);return Number.isFinite(n)?n:d};
+const LS={projects:'rsm_projects_v1',current:'rsm_current_v1',ai:'rsm_ai_v1',roblox:'rsm_roblox_v1',report:'rsm_report_v1'};
+let projects=[],currentId=null,selectedId=null,panMode=false,camera={x:0,y:0,zoom:14};
+let hitPolys=[],drag=null,lastAiCode='';
+const play={on:false,x:0,z:6,y:0,vy:0,spawn:{x:0,z:6},coins:new Set(),coinCount:0,deaths:0,boosts:0,dir:{x:0,z:0},raf:0,last:0};
+
+const SCRIPTS={
+print:'print("Hello from " .. script.Parent.Name)',
+coin:'local coin = script.Parent\nlocal taken = false\ncoin.Touched:Connect(function(hit)\n\tlocal humanoid = hit.Parent and hit.Parent:FindFirstChildOfClass("Humanoid")\n\tif humanoid and not taken then\n\t\ttaken = true\n\t\tprint("Coin collected!")\n\t\tcoin:Destroy()\n\tend\nend)',
+kill:'local brick = script.Parent\nbrick.Touched:Connect(function(hit)\n\tlocal humanoid = hit.Parent and hit.Parent:FindFirstChildOfClass("Humanoid")\n\tif humanoid then\n\t\thumanoid.Health = 0\n\tend\nend)',
+trampoline:'local pad = script.Parent\npad.Touched:Connect(function(hit)\n\tlocal root = hit.Parent and hit.Parent:FindFirstChild("HumanoidRootPart")\n\tif root then\n\t\troot.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, 70, root.AssemblyLinearVelocity.Z)\n\tend\nend)',
+moving:'local part = script.Parent\nlocal start = part.Position\nwhile true do\n\tfor i = 0, 40 do\n\t\tpart.Position = start + Vector3.new(math.sin(i / 40 * math.pi * 2) * 6, 0, 0)\n\t\ttask.wait(0.05)\n\tend\nend'};
+const TOOLS=[
+['Block','block','#3b82f6','SmoothPlastic',[4,1,4],'Basic building block'],
+['Wedge','wedge','#f59e0b','SmoothPlastic',[4,2,4],'WedgePart ramp shape'],
+['Sphere','sphere','#a855f7','SmoothPlastic',[3,3,3],'Ball-shaped part'],
+['Cylinder','cylinder','#06b6d4','SmoothPlastic',[3,4,3],'Cylinder-shaped part'],
+['SpawnLocation','spawn','#22c55e','SmoothPlastic',[6,1,6],'Player spawn pad'],
+['Checkpoint','checkpoint','#eab308','Neon',[6,1,6],'Obby checkpoint'],
+['Coin','coin','#facc15','Neon',[2,2,0.5],'Scripted collectible',SCRIPTS.coin],
+['Kill Brick','kill','#ef4444','Neon',[6,1,6],'Scripted deadly brick',SCRIPTS.kill],
+['Trampoline','trampoline','#ec4899','SmoothPlastic',[6,1,6],'Scripted bounce pad',SCRIPTS.trampoline],
+['Tree','tree','#16a34a','Wood',[3,7,3],'Simple tree block'],
+['House Wall','wall','#d6c7b2','Brick',[10,7,1],'Wall for a house'],
+['Ramp / Stairs','ramp','#94a3b8','Concrete',[5,3,8],'Wedge ramp / stairs'],
+['Lava','lava','#f97316','Neon',[8,1,8],'Deadly lava pool',SCRIPTS.kill],
+['Sign','sign','#f8fafc','Wood',[6,4,0.5],'Sign board']];
+function makePart(name,kind,color,material,size,pos,script){
+ return{id:uid(),name:name||'Part',kind:kind||'block',color:color||'#3b82f6',material:material||'SmoothPlastic',
+ size:{x:size?size[0]:4,y:size?size[1]:1,z:size?size[2]:4},pos:{x:pos?pos[0]:0,y:pos?pos[1]:1,z:pos?pos[2]:0},
+ anchored:true,canCollide:true,script:script||''};
+}
+function templateParts(t){
+ if(t==='Empty')return[];
+ const p=[makePart('Baseplate','block','#4b7f52','Grass',[48,1,48],[0,0,0]),
+ makePart('SpawnLocation','spawn','#22c55e','SmoothPlastic',[6,1,6],[0,1,8])];
+ if(t==='Obby'){
+  p.push(makePart('Start Platform','block','#3b82f6','SmoothPlastic',[8,1,8],[0,1,0]));
+  const cols=['#f59e0b','#ec4899','#06b6d4','#a855f7','#22c55e','#facc15'];
+  for(let i=0;i<6;i++)p.push(makePart('Jump '+(i+1),'block',cols[i],'SmoothPlastic',[5,1,5],[i%2?5:-5,2+i,-8-i*7]));
+  p.push(makePart('Coin','coin','#facc15','Neon',[2,2,.5],[0,5,-24],SCRIPTS.coin));
+  p.push(makePart('Kill Brick','kill','#ef4444','Neon',[10,1,4],[0,1,-34],SCRIPTS.kill));
+  p.push(makePart('Trampoline','trampoline','#ec4899','SmoothPlastic',[6,1,6],[0,2,-42],SCRIPTS.trampoline));
+  p.push(makePart('Finish','checkpoint','#eab308','Neon',[8,1,8],[0,6,-52]));
+ }else{
+  p.push(makePart('Block','block','#3b82f6','SmoothPlastic',[4,2,4],[-6,1.5,-4]));
+  p.push(makePart('Tree','tree','#16a34a','Wood',[3,7,3],[8,4,-6]));
+  p.push(makePart('Coin','coin','#facc15','Neon',[2,2,.5],[0,3,-8],SCRIPTS.coin));
+ }
+ return p;
+}
+function newProject(name,template){return{id:uid(),name:name||'Untitled Project',template:template||'Baseplate',parts:templateParts(template||'Baseplate'),updated:Date.now()}}
+function project(){return projects.find(p=>p.id===currentId)||projects[0]}
+function selected(){const p=project();return p?p.parts.find(x=>x.id===selectedId):null}
+function save(msg){
+ try{localStorage.setItem(LS.projects,JSON.stringify(projects));localStorage.setItem(LS.current,currentId||'');
+ $('saveStatus').textContent=msg||'Saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+ catch(e){$('saveStatus').textContent='Save failed';}
+}
+function load(){
+ try{projects=JSON.parse(localStorage.getItem(LS.projects)||'[]')}catch(e){projects=[]}
+ if(!Array.isArray(projects)||!projects.length)projects=[newProject('My First Game','Baseplate')];
+ currentId=localStorage.getItem(LS.current);
+ if(!projects.some(p=>p.id===currentId))currentId=projects[0].id;
+ selectedId=project().parts[0]?project().parts[0].id:null;
+}
+function refreshAll(){renderProjects();renderExplorer();renderProps();renderScript();draw();updateHeader()}
+function updateHeader(){const p=project();$('projectTitle').textContent=p?p.name:'Project';$('partCount').textContent=p?p.parts.length+' parts':''}
+function renderProjects(){
+ $('projectSelect').innerHTML=projects.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===currentId?' selected':'')+'>'+esc(p.name)+'</option>').join('');
+ updateHeader();
+}
+function renderExplorer(){
+ const p=project(),box=$('explorerList');
+ if(!p||!p.parts.length){box.innerHTML='<div class="small">No parts yet. Add some from Toolbox.</div>';return}
+ box.innerHTML=p.parts.map(part=>'<div class="item'+(part.id===selectedId?' selected':'')+'" data-id="'+esc(part.id)+'">'+
+ '<span class="swatch" style="background:'+esc(part.color)+'"></span><div class="grow"><b>'+esc(part.name)+'</b><div class="small">'+esc(part.kind)+' · '+esc(part.material)+(part.script?' · script':'')+'</div></div>'+
+ '<button data-act="dup" data-id="'+esc(part.id)+'">Duplicate</button><button data-act="del" data-id="'+esc(part.id)+'" class="danger">Delete</button></div>').join('');
+ box.querySelectorAll('.item').forEach(el=>el.addEventListener('click',e=>{
+  const id=el.dataset.id,act=e.target.dataset&&e.target.dataset.act;
+  if(act==='del'){deletePart(id);return} if(act==='dup'){duplicatePart(id);return}
+  selectedId=id;refreshAll();
+ }));
+}
+function field(label,id,val){return '<label>'+label+'</label><input id="'+id+'" type="number" step="0.5" value="'+esc(val)+'">'}
+function renderProps(){
+ const part=selected(),box=$('propsBody');
+ $('selectedSummary').textContent=part?('Selected: '+part.name+' ('+part.kind+') at X '+part.pos.x+', Y '+part.pos.y+', Z '+part.pos.z):'No part selected.';
+ if(!part){box.innerHTML='Select a part first.';return}
+ const mats=['SmoothPlastic','Plastic','Wood','Concrete','Brick','Metal','Glass','Neon','Grass','Slate','Marble','Granite','Sand','Fabric'];
+ box.innerHTML='<label>Name</label><input id="propName" value="'+esc(part.name)+'">'+
+ '<div class="grid2"><div><label>Color</label><input id="propColor" type="color" value="'+esc(part.color)+'"></div>'+
+ '<div><label>Material</label><select id="propMaterial">'+mats.map(m=>'<option'+(m===part.material?' selected':'')+'>'+m+'</option>').join('')+'</select></div></div>'+
+ '<h3>Size</h3><div class="grid3">'+field('X','sizeX',part.size.x)+field('Y','sizeY',part.size.y)+field('Z','sizeZ',part.size.z)+'</div>'+
+ '<h3>Position</h3><div class="grid3">'+field('X','posX',part.pos.x)+field('Y','posY',part.pos.y)+field('Z','posZ',part.pos.z)+'</div>'+
+ '<label class="check"><input type="checkbox" id="propAnchored"'+(part.anchored?' checked':'')+'> Anchored</label>'+
+ '<label class="check"><input type="checkbox" id="propCollide"'+(part.canCollide?' checked':'')+'> CanCollide</label>'+
+ '<div class="grid2" style="margin-top:10px"><button id="dupPart">Duplicate</button><button id="delPart" class="danger">Delete part</button></div>';
+ const upd=()=>{part.name=$('propName').value||'Part';part.color=$('propColor').value;part.material=$('propMaterial').value;
+  part.size={x:Math.max(.1,num($('sizeX').value,1)),y:Math.max(.1,num($('sizeY').value,1)),z:Math.max(.1,num($('sizeZ').value,1))};
+  part.pos={x:num($('posX').value,0),y:num($('posY').value,0),z:num($('posZ').value,0)};
+  part.anchored=$('propAnchored').checked;part.canCollide=$('propCollide').checked;
+  project().updated=Date.now();save();renderProjects();renderExplorer();renderScript();draw();updateHeader();};
+ ['propName','propColor','propMaterial','sizeX','sizeY','sizeZ','posX','posY','posZ','propAnchored','propCollide'].forEach(id=>{
+  $(id).addEventListener('input',upd);$(id).addEventListener('change',upd);});
+ $('dupPart').onclick=()=>duplicatePart(part.id);$('delPart').onclick=()=>deletePart(part.id);
+}
+function deletePart(id){const p=project();p.parts=p.parts.filter(x=>x.id!==id);if(selectedId===id)selectedId=p.parts[0]?p.parts[0].id:null;save();refreshAll()}
+function duplicatePart(id){const p=project(),src=p.parts.find(x=>x.id===id);if(!src)return;
+ const copy=JSON.parse(JSON.stringify(src));copy.id=uid();copy.name=src.name+' Copy';copy.pos.x+=3;copy.pos.z+=3;
+ p.parts.push(copy);selectedId=copy.id;save();refreshAll()}
+function renderScript(){const part=selected();$('scriptPart').textContent=part?('Editing script on: '+part.name):'No part selected.';
+ if(document.activeElement!==$('scriptText'))$('scriptText').value=part?(part.script||''):''}
+function shade(hex,f){const n=parseInt(String(hex).replace('#',''),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+ r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);return 'rgb('+r+','+g+','+b+')'}
+function draw(){
+ const canvas=$('view'),wrap=$('viewportWrap'),dpr=window.devicePixelRatio||1;
+ const w=wrap.clientWidth,h=Math.max(340,Math.round(window.innerHeight*.52));
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.height=h+'px'}
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#16345f');grad.addColorStop(1,'#0b1220');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ const s=camera.zoom,cx=w/2+camera.x,cy=h*.32+camera.y;
+ const proj=(x,y,z)=>[cx+(x-z)*.866*s,cy+(x+z)*.5*s-y*s];
+ ctx.strokeStyle='rgba(255,255,255,.13)';ctx.lineWidth=1;
+ for(let i=-24;i<=24;i+=4){let a=proj(i,0,-24),b=proj(i,0,24),c=proj(-24,0,i),d=proj(24,0,i);
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke()}
+ const p=project();hitPolys=[];
+ if(p){
+  const parts=[...p.parts].sort((a,b)=>(a.pos.x+a.pos.z+a.pos.y)-(b.pos.x+b.pos.z+b.pos.y));
+  for(const part of parts){
+   if(play.on&&play.coins.has(part.id)&&part.kind==='coin')continue;
+   const x=part.pos.x,y=part.pos.y,z=part.pos.z,sx=part.size.x/2,sy=part.size.y/2,sz=part.size.z/2;
+   const c100=proj(x+sx,y-sy,z-sz),c110=proj(x+sx,y+sy,z-sz),c010=proj(x-sx,y+sy,z-sz);
+   const c001=proj(x-sx,y-sy,z+sz),c101=proj(x+sx,y-sy,z+sz),c111=proj(x+sx,y+sy,z+sz),c011=proj(x-sx,y+sy,z+sz);
+   const faces=[{pts:[c001,c101,c111,c011],f:.72},{pts:[c100,c101,c111,c110],f:.55},{pts:[c010,c110,c111,c011],f:1.12}];
+   for(const face of faces){ctx.beginPath();face.pts.forEach((pt,i)=>i?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));ctx.closePath();
+    ctx.fillStyle=shade(part.color,face.f);ctx.fill();
+    ctx.strokeStyle=part.id===selectedId?'#fff':'rgba(0,0,0,.35)';ctx.lineWidth=part.id===selectedId?2.5:1;ctx.stroke();
+    hitPolys.push({id:part.id,pts:face.pts});}
+   if(part.kind==='coin'||part.kind==='checkpoint'||part.kind==='spawn'){
+    const c=proj(x,y+sy+1,z);ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+    ctx.fillText(part.kind==='coin'?'●':part.kind==='checkpoint'?'⚑':'S',c[0],c[1]);}
+  }
+ }
+ if(play.on){
+  const base=proj(play.x,1+play.y,play.z);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(base[0],base[1]+28,18,7,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#facc15';ctx.fillRect(base[0]-11,base[1]-8,22,30);
+  ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(base[0],base[1]-20,12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#111827';ctx.fillRect(base[0]-6,base[1]-23,3,3);ctx.fillRect(base[0]+3,base[1]-23,3,3);
+  ctx.fillStyle='#2563eb';ctx.fillRect(base[0]-11,base[1]+22,9,18);ctx.fillRect(base[0]+2,base[1]+22,9,18);
+ }
+}
+function pointInPoly(x,y,pts){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+ const xi=pts[i][0],yi=pts[i][1],xj=pts[j][0],yj=pts[j][1];
+ if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside}return inside}
+function canvasPos(e){const r=$('view').getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+$('view').addEventListener('pointerdown',e=>{
+ if(play.on)return;const pos=canvasPos(e);try{$('view').setPointerCapture(e.pointerId)}catch(err){}
+ let hit=null;for(let i=hitPolys.length-1;i>=0;i--){if(pointInPoly(pos.x,pos.y,hitPolys[i].pts)){hit=hitPolys[i].id;break}}
+ if(hit&&!panMode){selectedId=hit;const part=selected();drag={type:'part',id:hit,start:pos,orig:{x:part.pos.x,z:part.pos.z}};refreshAll()}
+ else drag={type:'pan',start:pos,cam:{x:camera.x,y:camera.y}};
+});
+$('view').addEventListener('pointermove',e=>{
+ if(!drag||play.on)return;const pos=canvasPos(e),dx=pos.x-drag.start.x,dy=pos.y-drag.start.y;
+ if(drag.type==='pan'){camera.x=drag.cam.x+dx;camera.y=drag.cam.y+dy;draw();return}
+ const part=selected();if(!part)return;const s=camera.zoom;
+ const a=dx/(.866*s),b=dy/(.5*s);let wx=(a+b)/2,wz=(b-a)/2;
+ part.pos.x=Math.round((drag.orig.x+wx)*2)/2;part.pos.z=Math.round((drag.orig.z+wz)*2)/2;
+ draw();renderProps();
+});
+function endDrag(){if(drag&&drag.type==='part'){save();refreshAll()}drag=null}
+$('view').addEventListener('pointerup',endDrag);$('view').addEventListener('pointercancel',endDrag);
+$('view').addEventListener('wheel',e=>{e.preventDefault();camera.zoom=clamp(camera.zoom+(e.deltaY<0?1:-1),6,30);draw()},{passive:false});
+window.addEventListener('resize',draw);
+$('panToggle').onclick=()=>{panMode=!panMode;$('panToggle').textContent='Pan: '+(panMode?'On':'Off')};
+$('zoomIn').onclick=()=>{camera.zoom=clamp(camera.zoom+2,6,30);draw()};
+$('zoomOut').onclick=()=>{camera.zoom=clamp(camera.zoom-2,6,30);draw()};
+$('resetCam').onclick=()=>{camera={x:0,y:0,zoom:14};draw()};
+
+$('projectSelect').addEventListener('change',e=>{currentId=e.target.value;selectedId=project().parts[0]?project().parts[0].id:null;save();refreshAll()});
+$('createProject').onclick=()=>{const name=$('newProjectName').value.trim()||'Untitled Project';
+ const p=newProject(name,$('templateSelect').value);projects.push(p);currentId=p.id;selectedId=p.parts[0]?p.parts[0].id:null;
+ $('newProjectName').value='';save('Created');refreshAll()};
+$('renameProject').onclick=()=>{const p=project();const name=prompt('Project name',p.name);if(name){p.name=name.trim()||p.name;save();refreshAll()}};
+$('deleteProject').onclick=()=>{if(projects.length<=1){alert('Keep at least one project.');return}
+ if(!confirm('Delete project "'+project().name+'"?'))return;
+ projects=projects.filter(p=>p.id!==currentId);currentId=projects[0].id;selectedId=project().parts[0]?project().parts[0].id:null;save('Deleted');refreshAll()};
+
+function renderToolbox(){
+ $('toolbox').innerHTML=TOOLS.map((t,i)=>'<button class="tool" data-i="'+i+'"><b><span class="swatch" style="display:inline-block;vertical-align:middle;background:'+esc(t[2])+'"></span> '+esc(t[0])+'</b><span>'+esc(t[6])+'</span></button>').join('');
+ $('toolbox').querySelectorAll('button').forEach(b=>b.onclick=()=>insertTool(TOOLS[Number(b.dataset.i)]));
+}
+function insertTool(t){
+ const p=project(),sel=selected();
+ const base=sel?{x:sel.pos.x+4,z:sel.pos.z}:{x:0,z:0};
+ const y=t[4][1]/2+(t[1]==='coin'?2:0.5);
+ const part=makePart(t[0],t[1],t[2],t[3],t[4],[base.x,y,base.z],t[7]||'');
+ p.parts.push(part);selectedId=part.id;save('Inserted '+t[0]);refreshAll();switchTab('build');
+}
+$('applyTemplate').onclick=()=>{$('scriptText').value=SCRIPTS[$('scriptTemplate').value]||''};
+$('saveScript').onclick=()=>{const part=selected();if(!part){alert('Select a part first.');return}
+ part.script=$('scriptText').value;save('Script saved');refreshAll()};
+$('clearScript').onclick=()=>{$('scriptText').value='';const part=selected();if(part){part.script='';save('Script cleared');refreshAll()}};
+
+function setPlayMsg(m){$('playMsg').textContent=m;updatePlayHud()}
+function updatePlayHud(){$('playStats').textContent='Coins '+play.coinCount+' · Deaths '+play.deaths+' · Boosts '+play.boosts}
+function startPlay(){
+ const p=project(),spawn=p.parts.find(x=>x.kind==='spawn'||x.kind==='checkpoint');
+ play.spawn=spawn?{x:spawn.pos.x,z:spawn.pos.z}:{x:0,z:6};
+ play.x=play.spawn.x;play.z=play.spawn.z;play.y=0;play.vy=0;play.coins=new Set();play.coinCount=0;play.deaths=0;play.boosts=0;
+ play.on=true;play.last=performance.now();$('viewportWrap').classList.add('playing');
+ $('playBtn').style.display='none';$('stopBtn').style.display='';setPlayMsg('Playtest started');draw();
+ cancelAnimationFrame(play.raf);play.raf=requestAnimationFrame(playLoop);
+}
+function stopPlay(){play.on=false;cancelAnimationFrame(play.raf);$('viewportWrap').classList.remove('playing');
+ $('playBtn').style.display='';$('stopBtn').style.display='none';draw()}
+function respawn(reason){play.deaths++;play.x=play.spawn.x;play.z=play.spawn.z;play.y=0;play.vy=0;setPlayMsg(reason+' Respawned.')}
+function playLoop(now){
+ if(!play.on)return;const dt=Math.min(.05,(now-play.last)/1000);play.last=now;
+ const speed=12;play.x=clamp(play.x+play.dir.x*speed*dt,-30,30);play.z=clamp(play.z+play.dir.z*speed*dt,-70,30);
+ if(play.y>0||play.vy!==0){play.y+=play.vy*dt;play.vy-=28*dt;if(play.y<=0){play.y=0;play.vy=0}}
+ const p=project();
+ for(const part of p.parts){
+  const dx=play.x-part.pos.x,dz=play.z-part.pos.z,dist=Math.hypot(dx,dz);
+  const reach=Math.max(part.size.x,part.size.z)/2+1;
+  if(dist>reach)continue;
+  if(part.kind==='coin'&&!play.coins.has(part.id)){play.coins.add(part.id);play.coinCount++;setPlayMsg('Coin collected!')}
+  else if((part.kind==='kill'||part.kind==='lava')&&play.y<1.5){respawn('Ouch — kill brick/lava!');break}
+  else if(part.kind==='trampoline'&&play.y<1&&play.vy<=0){play.vy=17;play.boosts++;setPlayMsg('Trampoline boost!')}
+  else if(part.kind==='checkpoint'){if(play.spawn.x!==part.pos.x||play.spawn.z!==part.pos.z){play.spawn={x:part.pos.x,z:part.pos.z};setPlayMsg('Checkpoint saved!')}}
+ }
+ updatePlayHud();draw();play.raf=requestAnimationFrame(playLoop);
+}
+$('playBtn').onclick=startPlay;$('stopBtn').onclick=stopPlay;
+document.querySelectorAll('#dpad button').forEach(b=>{
+ const dir=b.dataset.dir;
+ const set=on=>{if(dir==='up')play.dir.z=on?-1:0;if(dir==='down')play.dir.z=on?1:0;
+  if(dir==='left')play.dir.x=on?-1:0;if(dir==='right')play.dir.x=on?1:0};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();set(true)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>set(false)));
+});
+$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(play.on&&play.y===0)play.vy=11});
+
+function aiDefaults(){return $('aiProvider').value==='groq'?'openai/gpt-oss-20b':'muse-spark-1.3'}
+function loadAi(){try{const s=JSON.parse(localStorage.getItem(LS.ai)||'{}');
+ $('aiProvider').value=s.provider||'groq';$('aiKey').value=s.key||'';$('aiModel').value=s.model||aiDefaults()}catch(e){$('aiModel').value=aiDefaults()}}
+function saveAi(){localStorage.setItem(LS.ai,JSON.stringify({provider:$('aiProvider').value,key:$('aiKey').value.trim(),model:$('aiModel').value.trim()||aiDefaults()}));
+ $('aiStatus').textContent='AI settings saved on this phone.'}
+$('aiProvider').addEventListener('change',()=>{if(!$('aiModel').value||['openai/gpt-oss-20b','muse-spark-1.3'].includes($('aiModel').value))$('aiModel').value=aiDefaults()});
+$('saveAiSettings').onclick=saveAi;
+$('clearAiKey').onclick=()=>{$('aiKey').value='';saveAi();$('aiStatus').textContent='AI key cleared from this phone.'};
+function addChat(who,text,cls){const d=document.createElement('div');d.className='msg '+(cls||'');
+ d.innerHTML='<b>'+esc(who)+':</b>\n'+esc(text);$('chatLog').appendChild(d);$('chatLog').scrollTop=$('chatLog').scrollHeight}
+function extractCode(text){const m=String(text).match(/```(?:lua|luau)?\s*([\s\S]*?)```/i);return m?m[1].trim():''}
+$('sendAi').onclick=async()=>{
+ const prompt=$('aiPrompt').value.trim();if(!prompt)return;
+ saveAi();const provider=$('aiProvider').value,key=$('aiKey').value.trim(),model=$('aiModel').value.trim()||aiDefaults();
+ addChat('You',prompt,'me');$('aiPrompt').value='';
+ if(!key){addChat('System','Add an API key first. The local “Build me an obby” button works without a key.','sys');return}
+ const url=provider==='groq'?'https://api.groq.com/openai/v1/chat/completions':'https://api.meta.ai/v1/chat/completions';
+ $('aiStatus').textContent='Sending to '+(provider==='groq'?'Groq':'Muse (Meta)')+'…';$('sendAi').disabled=true;
+ try{
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+   body:JSON.stringify({model:model,messages:[
+    {role:'system',content:'You are a Roblox Luau assistant inside an unofficial mobile builder. Answer briefly. When giving code, put Luau in a fenced code block.'},
+    {role:'user',content:prompt}]})});
+  const text=await res.text();let data=null;try{data=JSON.parse(text)}catch(e){}
+  if(!res.ok)throw new Error('HTTP '+res.status+': '+text.slice(0,500));
+  const reply=data&&data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:text;
+  addChat(provider==='groq'?'Groq':'Muse',reply||'(empty reply)');
+  const code=extractCode(reply);if(code)lastAiCode=code;
+  $('aiStatus').textContent=code?'Reply received. Code block ready to attach.':'Reply received.';
+ }catch(e){
+  addChat('System','AI request failed: '+(e&&e.message?e.message:e)+'\nCheck the key/model, internet connection, and whether the provider allows direct browser/WebView calls (CORS).','sys');
+  $('aiStatus').textContent='AI request failed.';
+ }finally{$('sendAi').disabled=false}
+};
+$('attachAiCode').onclick=()=>{const part=selected();if(!part){alert('Select a part first.');return}
+ if(!lastAiCode){alert('No AI code block yet. Ask the AI for Luau code first.');return}
+ part.script=lastAiCode;save('AI code attached');refreshAll();switchTab('script')};
+$('buildObby').onclick=()=>{
+ const p=project();let z=-4;
+ const add=(name,kind,color,mat,size,pos,script)=>{const part=makePart(name,kind,color,mat,size,pos,script||'');p.parts.push(part);return part};
+ add('Obby Start','checkpoint','#22c55e','Neon',[8,1,8],[0,1,z]);z-=9;
+ const colors=['#f59e0b','#ec4899','#06b6d4','#a855f7','#22c55e','#facc15','#3b82f6','#ef4444'];
+ for(let i=0;i<8;i++){add('Obby Jump '+(i+1),'block',colors[i],'SmoothPlastic',[5,1,5],[i%2?5:-5,2+i*.5,z]);
+  if(i%3===1)add('Obby Coin','coin','#facc15','Neon',[2,2,.5],[0,4+i*.5,z],SCRIPTS.coin);z-=8}
+ add('Obby Kill Brick','kill','#ef4444','Neon',[12,1,4],[0,1,z],SCRIPTS.kill);z-=8;
+ add('Obby Trampoline','trampoline','#ec4899','SmoothPlastic',[6,1,6],[0,2,z],SCRIPTS.trampoline);z-=10;
+ const finish=add('Obby Finish','checkpoint','#eab308','Neon',[9,1,9],[0,7,z]);
+ selectedId=finish.id;save('Obby built');refreshAll();switchTab('build');
+ addChat('System','Built an obby locally: start, 8 jumps, coins, kill brick, trampoline, and finish.','sys');
+};
+
+function download(name,content,type){
+ const blob=new Blob([content],{type:type||'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ $('exportStatus').textContent='Download started: '+name+' (if the WebView blocks downloads, use Copy where available).';
+}
+function safeName(){return (project().name||'RobloxStudioMobile').replace(/[^a-z0-9-_]+/gi,'-')}
+function sceneJson(){return JSON.stringify({format:'roblox-studio-mobile-scene',version:1,project:project()},null,2)}
+function luaStr(s){return '"'+String(s||'').replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n')+'"'}
+function importerLua(){
+ const p=project();let out='-- Roblox Studio Mobile importer (unofficial)\n-- Paste/run in Roblox Studio Command Bar or as a server script in a test place.\nlocal Workspace = game:GetService("Workspace")\nlocal folder = Instance.new("Folder")\nfolder.Name = '+luaStr(p.name)+'\nfolder.Parent = Workspace\n\n';
+ for(const part of p.parts){
+  const cls=part.kind==='wedge'||part.kind==='ramp'?'WedgePart':part.kind==='spawn'?'SpawnLocation':'Part';
+  out+='do\n\tlocal part = Instance.new("'+cls+'")\n\tpart.Name = '+luaStr(part.name)+'\n';
+  out+='\tpart.Size = Vector3.new('+part.size.x+', '+part.size.y+', '+part.size.z+')\n';
+  out+='\tpart.Position = Vector3.new('+part.pos.x+', '+part.pos.y+', '+part.pos.z+')\n';
+  const n=parseInt(part.color.replace('#',''),16);
+  out+='\tpart.Color = Color3.fromRGB('+((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255)+')\n';
+  out+='\tpart.Material = Enum.Material.'+part.material+'\n';
+  if(part.kind==='sphere')out+='\tpart.Shape = Enum.PartType.Ball\n';
+  if(part.kind==='cylinder')out+='\tpart.Shape = Enum.PartType.Cylinder\n';
+  out+='\tpart.Anchored = '+(part.anchored?'true':'false')+'\n\tpart.CanCollide = '+(part.canCollide?'true':'false')+'\n\tpart.Parent = folder\n';
+  if(part.script)out+='\tlocal s = Instance.new("Script")\n\ts.Source = '+luaStr(part.script)+'\n\ts.Parent = part\n';
+  out+='end\n\n';
+ }
+ return out;
+}
+function xmlEsc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function materialToken(m){return{SmoothPlastic:272,Plastic:256,Wood:512,Concrete:816,Brick:848,Metal:1088,Glass:1568,Neon:288,Grass:1280,Slate:800,Marble:784,Granite:832,Sand:1296,Fabric:1312}[m]||272}
+function rbxlx(){
+ const p=project();let id=0;
+ let out='<?xml version="1.0" encoding="utf-8"?>\n<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">\n';
+ out+='<Meta name="ExplicitAutoJoints">true</Meta>\n<Item class="Workspace" referent="RBX0"><Properties><string name="Name">Workspace</string></Properties>\n';
+ for(const part of p.parts){
+  id++;const cls=part.kind==='wedge'||part.kind==='ramp'?'WedgePart':part.kind==='spawn'?'SpawnLocation':'Part';
+  const n=parseInt(part.color.replace('#',''),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  const colorUint=((255<<24)|(r<<16)|(g<<8)|b)>>>0;
+  out+='<Item class="'+cls+'" referent="RBX'+id+'"><Properties>';
+  out+='<string name="Name">'+xmlEsc(part.name)+'</string>';
+  out+='<bool name="Anchored">'+(part.anchored?'true':'false')+'</bool>';
+  out+='<bool name="CanCollide">'+(part.canCollide?'true':'false')+'</bool>';
+  out+='<Color3uint8 name="Color3uint8">'+colorUint+'</Color3uint8>';
+  out+='<token name="Material">'+materialToken(part.material)+'</token>';
+  if(cls==='Part')out+='<token name="Shape">'+(part.kind==='sphere'?0:part.kind==='cylinder'?2:1)+'</token>';
+  out+='<Vector3 name="Size"><X>'+part.size.x+'</X><Y>'+part.size.y+'</Y><Z>'+part.size.z+'</Z></Vector3>';
+  out+='<CoordinateFrame name="CFrame"><X>'+part.pos.x+'</X><Y>'+part.pos.y+'</Y><Z>'+part.pos.z+'</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>';
+  out+='</Properties>';
+  if(part.script){id++;out+='<Item class="Script" referent="RBX'+id+'"><Properties><string name="Name">Script</string><ProtectedString name="Source"><![CDATA['+String(part.script).replace(/\]\]>/g,']]]]><![CDATA[>')+']]></ProtectedString></Properties></Item>'}
+  out+='</Item>\n';
+ }
+ out+='</Item>\n</roblox>\n';return out;
+}
+$('downloadJson').onclick=()=>download(safeName()+'.rbxl.json',sceneJson(),'application/json');
+$('downloadImporter').onclick=()=>download(safeName()+'-importer.lua',importerLua(),'text/plain');
+$('downloadRbxlx').onclick=()=>download(safeName()+'.rbxlx',rbxlx(),'application/xml');
+$('copyRbxlx').onclick=async()=>{try{await navigator.clipboard.writeText(rbxlx());$('exportStatus').textContent='.rbxlx XML copied.'}
+ catch(e){$('exportStatus').textContent='Copy failed: '+e.message}};
+function loadRoblox(){try{const s=JSON.parse(localStorage.getItem(LS.roblox)||'{}');
+ if(s.placeId)$('placeId').value=s.placeId;if(s.key)$('robloxKey').value=s.key;
+ $('rememberRoblox').checked=!!(s.placeId||s.key)}catch(e){}}
+$('clearRoblox').onclick=()=>{localStorage.removeItem(LS.roblox);$('placeId').value='';$('robloxKey').value='';$('rememberRoblox').checked=false;
+ $('publishStatus').textContent='Saved publish info cleared.'};
+$('publishBtn').onclick=async()=>{
+ const placeId=$('placeId').value.trim(),key=$('robloxKey').value.trim();
+ if(!/^\d+$/.test(placeId)){$('publishStatus').textContent='Enter a numeric Place ID first.';return}
+ if(!key){$('publishStatus').textContent='Enter your Roblox Open Cloud API key first.';return}
+ if($('rememberRoblox').checked)localStorage.setItem(LS.roblox,JSON.stringify({placeId:placeId,key:key}));
+ else localStorage.removeItem(LS.roblox);
+ $('publishStatus').textContent='Publishing to Place '+placeId+'…';$('publishBtn').disabled=true;
+ try{
+  const form=new FormData();
+  form.append('request',new Blob([JSON.stringify({assetType:'Place',published:true})],{type:'application/json'}));
+  form.append('fileContent',new Blob([rbxlx()],{type:'application/xml'}),safeName()+'.rbxlx');
+  const res=await fetch('https://apis.roblox.com/assets/v1/assets/'+encodeURIComponent(placeId),
+   {method:'PATCH',headers:{'x-api-key':key},body:form});
+  const text=await res.text();
+  $('publishStatus').textContent='HTTP '+res.status+'\n'+text.slice(0,1500)+
+   (res.ok?'\nPublish request accepted. Roblox may process it asynchronously; check the Place in Creator Dashboard.':'\nPublish failed. Check Place ID, API key permissions, and whether the key can update this asset.');
+ }catch(e){
+  $('publishStatus').textContent='Direct publish failed before a Roblox response: '+(e&&e.message?e.message:e)+
+   '\nThis is often WebView/browser CORS blocking. Download the .rbxlx and publish from desktop Studio/Open Cloud tools instead.';
+ }finally{$('publishBtn').disabled=false}
+};
+
+function reportText(){return 'Roblox Studio Mobile Test Report\nDevice: '+($('reportDevice').value||'(not set)')+
+ '\nProject: '+(project()?project().name:'')+'\nPriority: '+$('reportPriority').value+
+ '\n\nWhat works:\n'+($('reportWorks').value||'(blank)')+'\n\nWhat to fix:\n'+($('reportFix').value||'(blank)')+'\n'}
+function refreshReport(){$('reportPreview').value=reportText()}
+function loadReport(){try{const s=JSON.parse(localStorage.getItem(LS.report)||'{}');
+ $('reportDevice').value=s.device||'';$('reportWorks').value=s.works||'';$('reportFix').value=s.fix||'';
+ $('reportPriority').value=s.priority||'Medium'}catch(e){}refreshReport()}
+['reportDevice','reportWorks','reportFix','reportPriority'].forEach(id=>$(id).addEventListener('input',refreshReport));
+$('saveReport').onclick=()=>{localStorage.setItem(LS.report,JSON.stringify({device:$('reportDevice').value,works:$('reportWorks').value,
+ fix:$('reportFix').value,priority:$('reportPriority').value}));refreshReport();$('reportStatus').textContent='Report saved on this phone.'};
+$('copyReport').onclick=async()=>{refreshReport();try{await navigator.clipboard.writeText(reportText());$('reportStatus').textContent='Report copied.'}
+ catch(e){$('reportStatus').textContent='Copy failed: '+e.message}};
+$('downloadReport').onclick=()=>{refreshReport();download('roblox-studio-mobile-report.txt',reportText(),'text/plain')};
+
+function switchTab(name){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+ if(name==='build')requestAnimationFrame(draw);
+ if(name==='report')refreshReport();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+load();renderToolbox();loadAi();loadRoblox();loadReport();refreshAll();
+addChat('System','Hi! Ask for Luau code, or tap “Build me an obby” for a local build with no API key.','sys');
+</script>
 </body>
 </html>
