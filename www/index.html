@@ -32,16 +32,30 @@ canvas{display:block;width:100%;height:52vh;min-height:340px;touch-action:none}
 #chatLog{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:8px}.msg{padding:9px;border-radius:12px;background:var(--panel2);white-space:pre-wrap;word-break:break-word}.msg.me{background:#12325f}.msg.sys{background:#2a1d08}
 #playHud{position:absolute;left:8px;top:8px;right:8px;display:none;justify-content:space-between;gap:8px;pointer-events:none}#playHud .badge{background:rgba(0,0,0,.55)}
 #dpad{position:absolute;left:12px;bottom:12px;display:none;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:4px}
-#dpad button,#jumpBtn{background:rgba(18,28,46,.88);font-size:20px}
+#dpad button,#jumpBtn{background:rgba(18,28,46,.88);font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+.headPlay{min-height:38px;padding:7px 12px}
 #jumpBtn{position:absolute;right:16px;bottom:28px;display:none;width:76px;height:76px;border-radius:50%}
 .playing #playHud{display:flex}.playing #dpad{display:grid}.playing #jumpBtn{display:block}
 .check{display:flex;gap:8px;align-items:center}.check input{width:auto;min-height:auto}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media (orientation:landscape){
+ body{padding-bottom:54px}
+ header{padding:6px 10px}h1{font-size:16px}.sub{display:none}
+ main{max-width:none;padding:8px}
+ .card{padding:9px;margin-bottom:8px}
+ canvas{height:calc(100vh - 190px);min-height:220px}
+ nav{padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ nav button{min-height:40px;font-size:12px;padding:4px 1px}
+ #dpad{left:10px;bottom:10px;grid-template-columns:46px 46px 46px;grid-template-rows:46px 46px 46px;gap:3px}
+ #jumpBtn{right:14px;bottom:18px;width:68px;height:68px}
+ textarea{min-height:76px}#chatLog{max-height:34vh}
+ .grid2{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="row"><div class="grow"><h1>Roblox Studio Mobile</h1><div class="sub">Unofficial companion builder — not official Roblox Studio.</div></div><span id="saveStatus" class="badge">Saved</span></div>
+  <div class="row"><div class="grow"><h1>Roblox Studio Mobile</h1><div class="sub">Unofficial companion builder — not official Roblox Studio.</div></div><button id="headPlayBtn" class="good headPlay">▶ Play</button><button id="headStopBtn" class="danger headPlay" style="display:none">■ Stop</button><span id="saveStatus" class="badge">Saved</span></div>
   <div class="row" style="margin-top:8px"><b id="projectTitle" class="grow">Project</b><span id="partCount" class="small"></span></div>
 </header>
 <main>
@@ -58,7 +72,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   </div>
   <div id="viewportWrap">
     <canvas id="view"></canvas>
-    <div id="playHud"><span class="badge" id="playStats">Coins 0 · Deaths 0 · Boosts 0</span><span class="badge" id="playMsg">Playtest</span></div>
+    <div id="playHud"><span class="badge" id="playStats">Coins 0 · Deaths 0 · Boosts 0</span><span class="badge" id="playHint">Use D-pad + Jump</span><span class="badge" id="playMsg">Playtest</span></div>
     <div id="dpad">
       <span></span><button data-dir="up">↑</button><span></span>
       <button data-dir="left">←</button><span></span><button data-dir="right">→</button>
@@ -135,6 +149,19 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     <label class="check"><input type="checkbox" id="rememberRoblox"> Remember Place ID + key on this phone</label>
     <div class="grid2" style="margin-top:8px"><button id="publishBtn" class="primary">Publish to Place</button><button id="clearRoblox" class="danger">Clear saved publish info</button></div>
     <div id="publishStatus" class="mono" style="margin-top:8px"></div>
+    <hr>
+    <h3>Roblox account &amp; play</h3>
+    <div class="notice">Never enter your Roblox password in this app. Login happens only in the official Roblox app or on Roblox.com. This app cannot embed Roblox account login or run the real Roblox engine; real playtest happens in the Roblox app after publishing to a Place. Roblox OAuth would need a registered Roblox OAuth app/client ID + redirect and is not configured here.</div>
+    <label>Roblox username (optional, saved only on this phone)</label><input id="robloxUsername" autocomplete="username" placeholder="Your Roblox username">
+    <p class="small">Use the Place ID field above for Play/Open Place. Publish first, then play the real Place in Roblox.</p>
+    <div class="grid2" style="margin-top:8px">
+      <button id="robloxLoginBtn">Log in on Roblox.com</button>
+      <button id="openRobloxAppBtn">Open Roblox app</button>
+      <button id="playPlaceBtn" class="good">▶ Play Place in Roblox</button>
+      <button id="playPlaceWebBtn">Play via Roblox.com fallback</button>
+      <button id="openPlacePageBtn">Open Place page</button>
+    </div>
+    <div id="robloxPlayStatus" class="small" style="margin-top:8px"></div>
   </div>
 </section>
 
@@ -162,10 +189,10 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const num=(v,d)=>{const n=parseFloat(v);return Number.isFinite(n)?n:d};
-const LS={projects:'rsm_projects_v1',current:'rsm_current_v1',ai:'rsm_ai_v1',roblox:'rsm_roblox_v1',report:'rsm_report_v1'};
+const LS={projects:'rsm_projects_v1',current:'rsm_current_v1',ai:'rsm_ai_v1',roblox:'rsm_roblox_v1',robloxUser:'rsm_roblox_user_v1',report:'rsm_report_v1'};
 let projects=[],currentId=null,selectedId=null,panMode=false,camera={x:0,y:0,zoom:14};
 let hitPolys=[],drag=null,lastAiCode='';
-const play={on:false,x:0,z:6,y:0,vy:0,spawn:{x:0,z:6},coins:new Set(),coinCount:0,deaths:0,boosts:0,dir:{x:0,z:0},raf:0,last:0};
+const play={on:false,x:0,z:6,y:0,vy:0,spawn:{x:0,z:6},coins:new Set(),coinCount:0,deaths:0,boosts:0,dir:{x:0,z:0},raf:0,last:0,pointers:{up:new Set(),down:new Set(),left:new Set(),right:new Set()},keys:new Set(),savedCamera:null};
 
 const SCRIPTS={
 print:'print("Hello from " .. script.Parent.Name)',
@@ -278,7 +305,7 @@ function shade(hex,f){const n=parseInt(String(hex).replace('#',''),16);let r=(n>
  r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);return 'rgb('+r+','+g+','+b+')'}
 function draw(){
  const canvas=$('view'),wrap=$('viewportWrap'),dpr=window.devicePixelRatio||1;
- const w=wrap.clientWidth,h=Math.max(340,Math.round(window.innerHeight*.52));
+ const w=wrap.clientWidth,landscape=window.innerWidth>window.innerHeight,h=landscape?Math.max(220,Math.round(window.innerHeight-190)):Math.max(340,Math.round(window.innerHeight*.52));
  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.height=h+'px'}
  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#16345f');grad.addColorStop(1,'#0b1220');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
@@ -308,8 +335,9 @@ function draw(){
  if(play.on){
   const base=proj(play.x,1+play.y,play.z);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(base[0],base[1]+28,18,7,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#facc15';ctx.fillRect(base[0]-11,base[1]-8,22,30);
-  ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(base[0],base[1]-20,12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#facc15';ctx.fillRect(base[0]-13,base[1]-10,26,34);ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.strokeRect(base[0]-13,base[1]-10,26,34);
+  ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('YOU',base[0],base[1]-40);
+  ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(base[0],base[1]-22,14,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();
   ctx.fillStyle='#111827';ctx.fillRect(base[0]-6,base[1]-23,3,3);ctx.fillRect(base[0]+3,base[1]-23,3,3);
   ctx.fillStyle='#2563eb';ctx.fillRect(base[0]-11,base[1]+22,9,18);ctx.fillRect(base[0]+2,base[1]+22,9,18);
  }
@@ -368,16 +396,35 @@ $('clearScript').onclick=()=>{$('scriptText').value='';const part=selected();if(
 
 function setPlayMsg(m){$('playMsg').textContent=m;updatePlayHud()}
 function updatePlayHud(){$('playStats').textContent='Coins '+play.coinCount+' · Deaths '+play.deaths+' · Boosts '+play.boosts}
+function syncPlayButtons(){
+ $('playBtn').style.display=play.on?'none':'';$('stopBtn').style.display=play.on?'':'none';
+ $('headPlayBtn').style.display=play.on?'none':'';$('headStopBtn').style.display=play.on?'':'none';
+}
+function centerCameraOnAvatar(){
+ const wrap=$('viewportWrap'),h=wrap.clientHeight||Math.max(220,window.innerHeight-190),s=camera.zoom;
+ camera.x=-(play.x-play.z)*.866*s;
+ camera.y=h*.18-(play.x+play.z)*.5*s+(1+play.y)*s;
+}
+function recomputePlayDir(){
+ const active=d=>play.pointers[d].size>0||play.keys.has(d);
+ play.dir.x=(active('right')?1:0)-(active('left')?1:0);
+ play.dir.z=(active('down')?1:0)-(active('up')?1:0);
+}
+function clearPlayInput(){Object.values(play.pointers).forEach(set=>set.clear());play.keys.clear();recomputePlayDir()}
 function startPlay(){
+ switchTab('build');
  const p=project(),spawn=p.parts.find(x=>x.kind==='spawn'||x.kind==='checkpoint');
  play.spawn=spawn?{x:spawn.pos.x,z:spawn.pos.z}:{x:0,z:6};
  play.x=play.spawn.x;play.z=play.spawn.z;play.y=0;play.vy=0;play.coins=new Set();play.coinCount=0;play.deaths=0;play.boosts=0;
- play.on=true;play.last=performance.now();$('viewportWrap').classList.add('playing');
- $('playBtn').style.display='none';$('stopBtn').style.display='';setPlayMsg('Playtest started');draw();
+ if(!play.on)play.savedCamera={x:camera.x,y:camera.y,zoom:camera.zoom};
+ play.on=true;play.last=performance.now();clearPlayInput();$('viewportWrap').classList.add('playing');
+ syncPlayButtons();setPlayMsg('Playtest started — use D-pad + Jump');
+ requestAnimationFrame(()=>{$('viewportWrap').scrollIntoView({block:'center',behavior:'smooth'});centerCameraOnAvatar();draw()});
  cancelAnimationFrame(play.raf);play.raf=requestAnimationFrame(playLoop);
 }
-function stopPlay(){play.on=false;cancelAnimationFrame(play.raf);$('viewportWrap').classList.remove('playing');
- $('playBtn').style.display='';$('stopBtn').style.display='none';draw()}
+function stopPlay(){play.on=false;cancelAnimationFrame(play.raf);clearPlayInput();$('viewportWrap').classList.remove('playing');
+ if(play.savedCamera)camera={x:play.savedCamera.x,y:play.savedCamera.y,zoom:play.savedCamera.zoom};
+ play.savedCamera=null;syncPlayButtons();draw()}
 function respawn(reason){play.deaths++;play.x=play.spawn.x;play.z=play.spawn.z;play.y=0;play.vy=0;setPlayMsg(reason+' Respawned.')}
 function playLoop(now){
  if(!play.on)return;const dt=Math.min(.05,(now-play.last)/1000);play.last=now;
@@ -393,17 +440,30 @@ function playLoop(now){
   else if(part.kind==='trampoline'&&play.y<1&&play.vy<=0){play.vy=17;play.boosts++;setPlayMsg('Trampoline boost!')}
   else if(part.kind==='checkpoint'){if(play.spawn.x!==part.pos.x||play.spawn.z!==part.pos.z){play.spawn={x:part.pos.x,z:part.pos.z};setPlayMsg('Checkpoint saved!')}}
  }
- updatePlayHud();draw();play.raf=requestAnimationFrame(playLoop);
+ centerCameraOnAvatar();updatePlayHud();draw();play.raf=requestAnimationFrame(playLoop);
 }
 $('playBtn').onclick=startPlay;$('stopBtn').onclick=stopPlay;
+$('headPlayBtn').onclick=startPlay;$('headStopBtn').onclick=stopPlay;
 document.querySelectorAll('#dpad button').forEach(b=>{
  const dir=b.dataset.dir;
- const set=on=>{if(dir==='up')play.dir.z=on?-1:0;if(dir==='down')play.dir.z=on?1:0;
-  if(dir==='left')play.dir.x=on?-1:0;if(dir==='right')play.dir.x=on?1:0};
- b.addEventListener('pointerdown',e=>{e.preventDefault();set(true)});
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>set(false)));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(err){}
+  play.pointers[dir].add(e.pointerId);recomputePlayDir()});
+ const release=e=>{play.pointers[dir].delete(e.pointerId);recomputePlayDir()};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,release));
 });
-$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(play.on&&play.y===0)play.vy=11});
+$('jumpBtn').addEventListener('contextmenu',e=>e.preventDefault());
+$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();try{$('jumpBtn').setPointerCapture(e.pointerId)}catch(err){}
+ if(play.on&&play.y===0)play.vy=11});
+const KEY_DIRS={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+function isTypingTarget(e){const t=e.target;return t&&(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable)}
+window.addEventListener('keydown',e=>{
+ if(!play.on||isTypingTarget(e))return;
+ if(e.code==='Space'){e.preventDefault();if(play.y===0)play.vy=11;return}
+ const dir=KEY_DIRS[e.code];if(dir){e.preventDefault();play.keys.add(dir);recomputePlayDir()}
+});
+window.addEventListener('keyup',e=>{const dir=KEY_DIRS[e.code];if(dir){play.keys.delete(dir);recomputePlayDir()}});
+window.addEventListener('blur',clearPlayInput);
 
 function aiDefaults(){return $('aiProvider').value==='groq'?'openai/gpt-oss-20b':'muse-spark-1.3'}
 function loadAi(){try{const s=JSON.parse(localStorage.getItem(LS.ai)||'{}');
@@ -514,8 +574,24 @@ $('copyRbxlx').onclick=async()=>{try{await navigator.clipboard.writeText(rbxlx()
  catch(e){$('exportStatus').textContent='Copy failed: '+e.message}};
 function loadRoblox(){try{const s=JSON.parse(localStorage.getItem(LS.roblox)||'{}');
  if(s.placeId)$('placeId').value=s.placeId;if(s.key)$('robloxKey').value=s.key;
- $('rememberRoblox').checked=!!(s.placeId||s.key)}catch(e){}}
-$('clearRoblox').onclick=()=>{localStorage.removeItem(LS.roblox);$('placeId').value='';$('robloxKey').value='';$('rememberRoblox').checked=false;
+ $('rememberRoblox').checked=!!(s.placeId||s.key)}catch(e){}
+ try{$('robloxUsername').value=localStorage.getItem(LS.robloxUser)||''}catch(e){}}
+function validPlaceId(){const id=$('placeId').value.trim();
+ if(!/^\d+$/.test(id)){$('robloxPlayStatus').textContent='Enter a numeric Place ID above first.';return ''}
+ return id}
+function openRobloxUrl(url,msg){$('robloxPlayStatus').textContent=msg;
+ if(url.indexOf('roblox://')===0){window.location.href=url;return}
+ const w=window.open(url,'_blank');if(!w)window.location.href=url}
+$('robloxUsername').addEventListener('input',()=>{try{localStorage.setItem(LS.robloxUser,$('robloxUsername').value.trim())}catch(e){}});
+$('robloxLoginBtn').onclick=()=>openRobloxUrl('https://www.roblox.com/login','Opening official Roblox login. Never enter your Roblox password in this app.');
+$('openRobloxAppBtn').onclick=()=>openRobloxUrl('roblox://navigation/home','Opening the Roblox app. If nothing happens, install/open Roblox manually.');
+$('playPlaceBtn').onclick=()=>{const id=validPlaceId();if(!id)return;
+ openRobloxUrl('roblox://experiences/start?placeId='+encodeURIComponent(id),'Opening Place '+id+' in the Roblox app. If nothing happens, use the Roblox.com fallback button.')};
+$('playPlaceWebBtn').onclick=()=>{const id=validPlaceId();if(!id)return;
+ openRobloxUrl('https://www.roblox.com/games/start?placeId='+encodeURIComponent(id),'Opening Place '+id+' via Roblox.com fallback.')};
+$('openPlacePageBtn').onclick=()=>{const id=validPlaceId();if(!id)return;
+ openRobloxUrl('https://www.roblox.com/games/'+encodeURIComponent(id),'Opening Place page for '+id+'.')};
+$('clearRoblox').onclick=()=>{localStorage.removeItem(LS.roblox);localStorage.removeItem(LS.robloxUser);$('placeId').value='';$('robloxKey').value='';$('robloxUsername').value='';$('rememberRoblox').checked=false;
  $('publishStatus').textContent='Saved publish info cleared.'};
 $('publishBtn').onclick=async()=>{
  const placeId=$('placeId').value.trim(),key=$('robloxKey').value.trim();
